@@ -1,50 +1,73 @@
 # VAXP Hardware Info (vsysinfo)
 
-VAXP Hardware Info is an advanced, lightweight system information tool designed specifically for the VAXP-OS ecosystem. It provides comprehensive, real-time details about your computer's hardware and operating system in a beautifully designed, modern GTK3 interface featuring transparent glassmorphism effects and custom window decorations.
-
-## Features
-
-- **System Information:** View your OS distribution, Kernel version, Architecture, Computer Model, and current Shell.
-- **Processor (CPU):** Displays CPU Model, Vendor, Cores/Threads, Cache sizes, and real-time CPU frequency updates.
-- **Memory (RAM):** Accurately tracks total installed RAM and Swap space with live usage statistics.
-- **Motherboard:** Fetches Motherboard manufacturer, product name, and BIOS details.
-- **Graphics (GPU):** Automatically detects available Graphics Adapters and displays their exact model names and total Video RAM (VRAM) sizes.
-- **Sensors:** Live temperature monitoring for various hardware components utilizing the `hwmon` sensor interface.
-- **Storage:** Lists all active storage mounts, file systems, and their respective total, used, and free capacities.
-- **Modern User Interface:** Built with GTK3, it comes with a custom VAXP ecosystem headerbar, rounded corners, and a beautifully tailored semi-transparent dark theme.
-
-## Dependencies
-
-Before compiling or running `vsysinfo`, ensure you have the following packages installed on your Linux system:
-
-- **GTK3 Development Libraries**: `libgtk-3-dev`
-- **Compiler Options**: `gcc`, `make`, `pkg-config`
-- **Hardware Utilities**: `pciutils` (for `lspci` to detect GPU/VRAM)
-- Standard system tools (usually pre-installed like `sysfs` access and `udev`).
-
-## Building from Source
-
-To compile the application from the source, simply navigate to the project directory and run `make`:
-
-```bash
-cd /path/to/vsysinfo
-make clean && make
-```
-The executable will be placed in the `bin/` directory.
-
-```bash
-./bin/vsysinfo
-```
-
-## Packaging
-
-To create a Debian package (`.deb`) for easy distribution and installation across VAXP-OS:
-
-```bash
-./build_deb.sh
-```
-This will generate `vsysinfo_1.0-1_amd64.deb` which can be installed via `dpkg -i`.
+VAXP Hardware Info (`vsysinfo`) is a native, hardware-accelerated system monitoring tool developed with the **ENKI UI Framework** in pure C++20. It provides real-time diagnostics and hardware telemetry across the VAXP OS ecosystem through direct `/sys` and `/proc` kernel interfaces.
 
 ---
 
-This project is part of the VAXP ecosystem.
+## Features
+
+- **System Diagnostics**: Distribution details, kernel version, desktop compositor, architecture, hardware model, shell, and graphics adapters.
+- **Processor Telemetry**: CPU model, core/thread count, L3 cache sizing, and live per-core frequency monitoring.
+- **Memory & Swap**: Accurate physical memory and swap statistics with responsive usage progress visualization.
+- **Motherboard & BIOS**: Manufacturer, product name, BIOS vendor, version, and release date.
+- **Hardware Thermal Sensors**: Real-time component temperature monitoring via the Linux `hwmon` subsystem with dynamic color-coded thermal states.
+- **Storage Subsystem**: Mount points, filesystem types, and live capacity usage bars via `statvfs`.
+- **Sovereign Interface**: Client-Side Decoration (CSD) with VAXPOS obsidian theme, Skia GPU rendering, and asynchronous background polling.
+
+---
+
+## Requirements
+
+- **C++ Standard**: C++20 compatible compiler (`g++ >= 11` or `clang++ >= 14`)
+- **Build System**: `meson` (>= 0.60.0), `ninja`
+- **Libraries**:
+  - `enki` (VAXP OS Declarative UI Framework)
+  - `pciutils` (Hardware PCI device enumeration)
+  - `threads` (Standard POSIX threading)
+
+---
+
+## Building from Source
+
+1. **Configure the build directory:**
+   ```bash
+   meson setup build --prefix=/usr --buildtype=release
+   ```
+
+2. **Compile the binary:**
+   ```bash
+   ninja -C build
+   ```
+
+3. **Run the application:**
+   ```bash
+   ./build/vsysinfo
+   ```
+
+---
+
+## Installation
+
+To install `vsysinfo` system-wide into `/usr/bin` along with its desktop metadata and icons:
+
+```bash
+sudo ninja -C build install
+```
+
+---
+
+## Debian Packaging
+
+To build a standalone Debian package (`.deb`):
+
+```bash
+./package.sh
+```
+
+This generates `vsysinfo_0.1.0_amd64.deb` ready for deployment.
+
+---
+
+## License
+
+Part of the VAXP OS Sovereign Desktop Ecosystem. All rights reserved.

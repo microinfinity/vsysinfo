@@ -1,0 +1,5 @@
+build/
+*.deb
+*.o
+.cache/
+.ninja_*
