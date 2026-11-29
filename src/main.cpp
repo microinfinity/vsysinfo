@@ -16,12 +16,13 @@ int main(int argc, char** argv) {
 
     enki::AppConfig config;
     config.title       = "VAXP Hardware Info";
-    config.width       = 850;
+    config.width       = 860;
     config.height      = 600;
     config.resizable   = true;
     config.enable_csd  = true;
+    config.enable_blur = true;
     config.app_id      = "org.vaxp.vsysinfo";
-    config.clear_color = 0x4D000000;
+    config.clear_color = enki::Colors::Transparent;
 
     return enki::runApp(std::make_shared<VSysInfoApp>(), config);
 }

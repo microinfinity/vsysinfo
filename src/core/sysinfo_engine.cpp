@@ -106,11 +106,6 @@ OsInfo SysInfoEngine::getOsInfo() {
         info.total_disk_gb += m.total_gb;
     }
 
-    auto gpus = getGpuInfo();
-    for (const auto& g : gpus) {
-        info.gpu_names.push_back(g.name);
-    }
-
     return info;
 }
 
@@ -260,55 +255,31 @@ MoboInfo SysInfoEngine::getMoboInfo() {
 
 std::vector<GpuDevice> SysInfoEngine::getGpuInfo() {
     std::vector<GpuDevice> list;
-    FILE* fp = popen("lspci -v 2>/dev/null", "r");
+    FILE* fp = popen("lspci 2>/dev/null", "r");
     if (!fp) return list;
 
     char line[512];
-    GpuDevice current_device;
-    bool in_gpu = false;
-
     while (fgets(line, sizeof(line), fp)) {
-        if (line[0] != '\t' && line[0] != ' ') {
-            if (in_gpu) {
-                list.push_back(current_device);
-                current_device = GpuDevice{};
-                in_gpu = false;
-            }
-
-            if (strstr(line, "VGA compatible controller") ||
-                strstr(line, "3D controller") ||
-                strstr(line, "Display controller")) {
-                in_gpu = true;
-                char* colon = strchr(line, ':');
+        if (strstr(line, "VGA compatible controller") ||
+            strstr(line, "3D controller") ||
+            strstr(line, "Display controller")) {
+            GpuDevice dev;
+            char* colon = strchr(line, ':');
+            if (colon) {
+                colon = strchr(colon + 1, ':');
                 if (colon) {
-                    colon = strchr(colon + 1, ':');
-                    if (colon) {
-                        colon++;
-                        while (*colon == ' ') colon++;
-                        colon[strcspn(colon, "\r\n")] = '\0';
-                        char* rev = strstr(colon, " (rev");
-                        if (rev) *rev = '\0';
-                        current_device.name = colon;
-                    }
+                    colon++;
+                    while (*colon == ' ') colon++;
+                    colon[strcspn(colon, "\r\n")] = '\0';
+                    char* rev = strstr(colon, " (rev");
+                    if (rev) *rev = '\0';
+                    dev.name = colon;
                 }
             }
-        } else if (in_gpu) {
-            char* size_ptr = strstr(line, "[size=");
-            if (size_ptr && strstr(line, "prefetchable")) {
-                size_ptr += 6;
-                long amount = 0;
-                char unit = 0;
-                if (sscanf(size_ptr, "%ld%c", &amount, &unit) == 2) {
-                    if (unit == 'M') current_device.vram_mb += amount;
-                    else if (unit == 'G') current_device.vram_mb += amount * 1024;
-                    else if (unit == 'K') current_device.vram_mb += amount / 1024;
-                }
+            if (!dev.name.empty()) {
+                list.push_back(std::move(dev));
             }
         }
-    }
-
-    if (in_gpu && !current_device.name.empty()) {
-        list.push_back(current_device);
     }
 
     pclose(fp);

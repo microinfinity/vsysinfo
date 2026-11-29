@@ -12,12 +12,19 @@ cpp = meson.get_compiler('cpp')
 
 enki_dep = dependency('enki', required: true)
 threads_dep = dependency('threads', required: true)
+dbus_dep = dependency('dbus-1', required: false)
 m_dep = cpp.find_library('m', required: false)
 
 vsysinfo_deps = [
   enki_dep,
   threads_dep,
 ]
+vsysinfo_args = ['-Wno-missing-field-initializers']
+
+if dbus_dep.found()
+  vsysinfo_deps += dbus_dep
+  vsysinfo_args += ['-DVSYSINFO_HAS_DBUS=1']
+endif
 
 if m_dep.found()
   vsysinfo_deps += m_dep
@@ -26,6 +33,7 @@ endif
 vsysinfo_src = files(
   'src/main.cpp',
   'src/core/sysinfo_engine.cpp',
+  'src/core/global_menu_exporter.cpp',
   'src/ui/vsysinfo_app.cpp',
 )
 
@@ -37,7 +45,7 @@ executable('vsysinfo',
   vsysinfo_src,
   include_directories: vsysinfo_inc,
   dependencies: vsysinfo_deps,
-  cpp_args: ['-Wno-missing-field-initializers'],
+  cpp_args: vsysinfo_args,
   install: true,
 )
 
